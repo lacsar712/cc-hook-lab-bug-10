@@ -41,6 +41,22 @@ def 收夹具(body: dict) -> dict:
     t = 此刻()
     conn = 连接()
     try:
+        # 校验+落库同一写事务：并发两口串行，不许互相盖住
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            校验.端点合法({"端点键": 端点键, "事件类型": 类型, "回调URL": body.get("回调URL")})
+        except ValueError as e:
+            # 校验结论收进快照表；未通过拒回，不刷进待投
+            conn.execute(
+                "INSERT INTO 校验快照(时刻,来源,事件号,端点键,事件类型,结论,原因) VALUES (?,?,?,?,?,?,?)",
+                (t, "夹具导入", 事件号, 端点键, 类型, "未通过", str(e)),
+            )
+            conn.commit()
+            raise
+        conn.execute(
+            "INSERT INTO 校验快照(时刻,来源,事件号,端点键,事件类型,结论,原因) VALUES (?,?,?,?,?,?,?)",
+            (t, "夹具导入", 事件号, 端点键, 类型, "通过", ""),
+        )
         if conn.execute("SELECT 1 FROM 事件 WHERE 事件号=?", (事件号,)).fetchone():
             conn.execute(
                 "UPDATE 事件 SET 事件类型=?, 端点键=?, 载荷摘要=?, 优先级=?, 状态=?, 更新时=? WHERE 事件号=?",

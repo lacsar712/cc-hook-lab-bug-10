@@ -161,6 +161,14 @@ def create_app() -> Flask:
     def api_夹具():
         return jsonify(夹具.列表())
 
+    @app.get("/api/校验快照")
+    def api_校验快照():
+        return jsonify(签名目录.校验快照列表())
+
+    @app.get("/api/夹具对账")
+    def api_夹具对账():
+        return jsonify(夹具.对账())
+
     @app.post("/api/夹具入队/<name>")
     def api_夹具入队(name):
         try:

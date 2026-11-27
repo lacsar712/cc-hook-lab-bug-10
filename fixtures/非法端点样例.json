@@ -1,0 +1,18 @@
+{
+  "事件": [
+    {
+      "事件号": "EVT-fxskip-dirty-01",
+      "事件类型": "fixture.raw",
+      "端点键": "非法-ep-01",
+      "载荷摘要": "dirty=skip-validation",
+      "优先级": "普通"
+    },
+    {
+      "事件号": "EVT-fxskip-clean-01",
+      "事件类型": "invoice.paid",
+      "端点键": "ep-billing",
+      "载荷摘要": "clean=1",
+      "优先级": "普通"
+    }
+  ]
+}

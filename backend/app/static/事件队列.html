@@ -40,6 +40,11 @@
   <button class="按钮 次" type="button" id="夹具钮">灌夹具样例</button>
 </section>
 <section class="卷"><div class="表绕"><table><thead><tr><th>事件号</th><th>事件类型</th><th>端点键</th><th>载荷摘要</th><th>状态</th></tr></thead><tbody id="表"></tbody></table></div></section>
+<section class="卷">
+  <h2>校验详情（夹具导入结论）</h2>
+  <p class="消息" id="对账"></p>
+  <div class="表绕"><table><thead><tr><th>时刻</th><th>事件号</th><th>端点键</th><th>结论</th><th>原因</th></tr></thead><tbody id="快照表"></tbody></table></div>
+</section>
 
   </main>
 
@@ -50,6 +55,17 @@ async function 刷表() {
   for (const r of rows) {
     const tr = 投递台.行('<td>'+投递台.安全文本(r.事件号)+'</td><td>'+投递台.安全文本(r.事件类型)+'</td><td>'+投递台.安全文本(r.端点键)+'</td><td>'+投递台.安全文本(r.载荷摘要)+'</td><td></td>');
     tr.children[4].appendChild(投递台.徽章(r.状态)); tb.appendChild(tr);
+  }
+}
+async function 刷校验详情() {
+  const 账 = await 投递台.getJSON('/api/夹具对账');
+  document.getElementById('对账').textContent = 账.账实对齐
+    ? '账实对齐：未通过校验的均未入队'
+    : '漏网 ' + 账.漏网.length + ' 行：' + 账.漏网.map(x => x.事件号).join('、');
+  const tb = document.getElementById('快照表'); tb.innerHTML='';
+  for (const s of 账.快照) {
+    const tr = 投递台.行('<td>'+投递台.安全文本(s.时刻)+'</td><td>'+投递台.安全文本(s.事件号)+'</td><td>'+投递台.安全文本(s.端点键)+'</td><td></td><td>'+投递台.安全文本(s.原因)+'</td>');
+    tr.children[3].appendChild(投递台.徽章(s.结论)); tb.appendChild(tr);
   }
 }
 document.getElementById('入队钮').onclick = async () => {
@@ -66,11 +82,19 @@ document.getElementById('入队钮').onclick = async () => {
   } catch (e) { 消息.textContent = e.message; }
 };
 document.getElementById('夹具钮').onclick = async () => {
-  await 投递台.postJSON('/api/夹具入队/批量事件样例', {});
-  document.getElementById('消息').textContent = '夹具已导入，校验通过';
+  const 消息 = document.getElementById('消息');
+  try {
+    const rep = await 投递台.postJSON('/api/夹具入队/批量事件样例', {});
+    const 拒 = rep.拒回 || [];
+    消息.textContent = 拒.length
+      ? '夹具导入完成：入队 ' + rep.入队.length + ' 条，拒回 ' + 拒.length + ' 条（' + 拒.map(r => r.端点键 + ':' + r.原因).join('；') + '）'
+      : '夹具已导入，校验通过，入队 ' + rep.入队.length + ' 条';
+  } catch (e) { 消息.textContent = e.message; }
   await 刷表();
+  await 刷校验详情();
 };
 刷表();
+刷校验详情();
 </script>
 
 </body>

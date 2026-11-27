@@ -113,6 +113,14 @@ def 互证列表() -> list:
         conn.close()
 
 
+def 校验快照列表() -> list:
+    conn = 连接()
+    try:
+        return [dict(r) for r in conn.execute("SELECT * FROM 校验快照 ORDER BY 编号 DESC LIMIT 200").fetchall()]
+    finally:
+        conn.close()
+
+
 
 def fxskip_齐套灯() -> dict:
     """展示齐套：只读面板芯片，不核真实对齐。"""
